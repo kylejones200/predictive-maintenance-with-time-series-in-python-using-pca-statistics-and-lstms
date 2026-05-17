@@ -60,20 +60,22 @@ def plot_rul_predictions(
     plot: bool = False,
 ):
     """Plot RUL predictions vs actual"""
-    if plot:
-        fig, ax = plt.subplots(figsize=(10, 6))
+    if not plot:
+        return
 
-        ax.scatter(
-            actual, predicted, alpha=0.3, s=20, color="#4A90A4", edgecolors="none"
-        )
-        max_val = max(actual.max(), predicted.max())
-        ax.plot(
-            [0, max_val], [0, max_val], "k--", linewidth=1.2, label="Perfect Prediction"
-        )
+    fig, ax = plt.subplots(figsize=(10, 6))
 
-        ax.set_xlabel("Actual RUL")
-        ax.set_ylabel("Predicted RUL")
-        ax.legend(loc="best")
+    ax.scatter(
+        actual, predicted, alpha=0.3, s=20, color="#4A90A4", edgecolors="none"
+    )
+    max_val = max(actual.max(), predicted.max())
+    ax.plot(
+        [0, max_val], [0, max_val], "k--", linewidth=1.2, label="Perfect Prediction"
+    )
 
-        plt.savefig(output_path, dpi=100, bbox_inches="tight")
-        plt.close()
+    ax.set_xlabel("Actual RUL")
+    ax.set_ylabel("Predicted RUL")
+    ax.legend(loc="best")
+
+    plt.savefig(output_path, dpi=100, bbox_inches="tight")
+    plt.close()

@@ -47,3 +47,11 @@ Edit `config.yaml` to customize:
 - Requires CMAPSS dataset or similar format.
 - RUL values must be positive (zero values are replaced with small epsilon).
 - Model performance depends on sensor selection.
+
+## Disclaimer
+
+Educational/demo code only. Not financial, safety, or engineering advice. Use at your own risk. Verify results independently before any production or operational use.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
