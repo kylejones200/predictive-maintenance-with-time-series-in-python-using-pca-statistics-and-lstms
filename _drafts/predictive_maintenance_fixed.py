@@ -34,7 +34,7 @@ signalplot.apply(font_family="serif")
 
 def load_fd001():
     try:
-        df = pd.read_csv("train_FD001.txt", sep="\s+", header=None)
+        df = pd.read_csv("train_FD001.txt", sep=r"\s+", header=None)
         df.dropna(axis=1, inplace=True)
         df.columns = [
             "unit",
