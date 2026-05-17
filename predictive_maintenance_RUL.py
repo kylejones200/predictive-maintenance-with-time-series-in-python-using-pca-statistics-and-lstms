@@ -2,7 +2,6 @@
 
 Magics and shell lines are commented out. Run with a normal Python interpreter."""
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -65,7 +64,6 @@ plt.ylabel("Temperature (Celsius)")
 plt.legend()
 plt.show()
 
-
 # --- code cell ---
 
 import numpy as np
@@ -108,7 +106,6 @@ model.fit(X_train, y_train)
 y_pred = model.predict(X_test)
 
 print("Accuracy:", accuracy_score(y_test, y_pred))
-
 
 # --- code cell ---
 
@@ -163,7 +160,6 @@ plt.title("Hidden Markov Model: Ordered Outcomes and Inferred States")
 plt.legend()
 plt.show()
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -205,7 +201,6 @@ plt.tight_layout()
 plt.savefig("nfib_hmm_hidden_states.png")
 plt.show()
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -225,16 +220,13 @@ df.dropna(inplace=True)
 # Map -1 (bad time), 0 (uncertain), 1 (good time) → ordinal values 0, 1, 2
 df["Ordinal"] = df["NFIBETEX"].astype(int) + 1
 
-
 # --- code cell ---
 
 # !pip install hmmlearn --quiet  # Jupyter-only
 
-
 # --- code cell ---
 
 # !pip install fredapi  # Jupyter-only
-
 
 # --- code cell ---
 
@@ -254,14 +246,12 @@ df["Ordinal"] = pd.cut(
     df["Sentiment"], bins=[-np.inf, 70, 85, np.inf], labels=[0, 1, 2]
 ).astype(int)
 
-
 # --- code cell ---
 
 model = hmm.MultinomialHMM(n_components=3, n_iter=100, random_state=42)
 X = df["Ordinal"].values.reshape(-1, 1)
 model.fit(X)
 df["Hidden_State"] = model.predict(X)
-
 
 # --- code cell ---
 
@@ -281,7 +271,6 @@ plt.legend()
 plt.tight_layout()
 plt.savefig("umcsent_hmm_hidden_states.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -327,7 +316,6 @@ plt.tight_layout()
 plt.savefig("umcsent_fixed_hmm_states.png")
 plt.show()
 
-
 # --- code cell ---
 
 from hmmlearn.hmm import CategoricalHMM
@@ -349,12 +337,10 @@ df = df.dropna().rename(columns={"UMCSENT": "Sentiment"})
 # Step 2: Bin using quantiles into 3 ordinal levels
 df["Ordinal"] = pd.qcut(df["Sentiment"], q=3, labels=False)
 
-
 X = df["Ordinal"].values.reshape(-1, 1)
 model = CategoricalHMM(n_components=3, n_iter=100, random_state=42)
 model.fit(X)
 df["Hidden_State"] = model.predict(X)
-
 
 # Step 4: Plot
 plt.figure(figsize=(12, 6))
@@ -376,11 +362,9 @@ plt.tight_layout()
 plt.savefig("umcsent_hmm_categorical.png")
 plt.show()
 
-
 # --- code cell ---
 
 print(df["Ordinal"].value_counts())
-
 
 # --- code cell ---
 
@@ -400,23 +384,19 @@ plt.tight_layout()
 plt.savefig("umcsent_diagnostics.png")
 plt.show()
 
-
 # --- code cell ---
 
 df["Hidden_State"].value_counts()
 
-
 # --- code cell ---
 
 model = CategoricalHMM(n_components=2, n_iter=100, random_state=42)
-
 
 df["Delta"] = df["Sentiment"].diff().fillna(0)
 df["Delta_Ordinal"] = pd.qcut(df["Delta"], q=3, labels=False)
 
 for i, probs in enumerate(model.emissionprob_):
     print(f"State {i}: {[round(p, 3) for p in probs]}")
-
 
 # --- code cell ---
 
@@ -429,7 +409,6 @@ probs = np.exp(log_likelihoods)
 for i, row in enumerate(probs.T):
     print(f"State {i}: {[round(p, 3) for p in row]}")
 
-
 # --- code cell ---
 
 model.emissionprob_
@@ -441,11 +420,9 @@ emissions = model._compute_log_likelihood(np.array([[0], [1], [2]]))
 print("Log-likelihoods of each observation per state:")
 pprint(emissions)
 
-
 # --- code cell ---
 
 df.head()
-
 
 # --- code cell ---
 
@@ -469,7 +446,6 @@ rul.columns = ["unit", "max_cycle"]
 df = df.merge(rul, on="unit")
 df["RUL"] = df["max_cycle"] - df["cycle"]
 
-
 # Step 2: Categorize health state
 def categorize_rul(rul):
     if rul > 30:
@@ -478,7 +454,6 @@ def categorize_rul(rul):
         return 1  # warning
     else:
         return 2  # distress
-
 
 df["HealthState"] = df["RUL"].apply(categorize_rul)
 
@@ -517,12 +492,10 @@ plt.tight_layout()
 plt.savefig("engine1_hmm_states.png")
 plt.show()
 
-
 # --- code cell ---
 
 import torch
 from torch.utils.data import DataLoader, Dataset
-
 
 class TurbofanDataset(Dataset):
     def __init__(self, df, seq_len=30):
@@ -545,12 +518,10 @@ class TurbofanDataset(Dataset):
     def __getitem__(self, idx):
         return self.X[idx], self.y[idx]
 
-
 dataset = TurbofanDataset(df, seq_len=30)
 loader = DataLoader(dataset, batch_size=32, shuffle=True)
 
 import torch.nn as nn
-
 
 class HealthLSTM(nn.Module):
     def __init__(self, input_size, hidden_size, output_size):
@@ -561,7 +532,6 @@ class HealthLSTM(nn.Module):
     def forward(self, x):
         _, (h, _) = self.lstm(x)
         return self.fc(h[-1])
-
 
 model = HealthLSTM(input_size=21, hidden_size=64, output_size=3)
 loss_fn = nn.CrossEntropyLoss()
@@ -578,7 +548,6 @@ for epoch in range(20):
         optimizer.step()
         total_loss += loss.item()
     print(f"Epoch {epoch + 1}, Loss: {total_loss:.2f}")
-
 
 # --- code cell ---
 
@@ -608,46 +577,14 @@ df["HealthState"] = pd.cut(
     df["RUL"], bins=[-1, 10, 30, np.inf], labels=[2, 1, 0]
 ).astype(int)
 
-
 # Normalize sensor features
 sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # Dataset class
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        self.seq_len = seq_len
-        X, y = [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            sensors = unit_df[sensor_cols].values
-            labels = unit_df["HealthState"].values
-            for i in range(len(sensors) - seq_len):
-                X.append(sensors[i : i + seq_len])
-                y.append(labels[i + seq_len])
-        self.X = torch.from_numpy(np.array(X)).float()
-        self.y = torch.from_numpy(np.array(y)).long()
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
 
 # Model
-class HealthLSTM(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64, output_size=3):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-        self.fc = nn.Linear(hidden_size, output_size)
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return self.fc(h[-1])
-
 
 # Training setup
 dataset = TurbofanDataset(df, seq_len=30)
@@ -681,7 +618,6 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -714,7 +650,6 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # Dataset class
 class TurbofanOrdinalDataset(Dataset):
     def __init__(self, df, seq_len=30):
@@ -736,7 +671,6 @@ class TurbofanOrdinalDataset(Dataset):
     def __getitem__(self, idx):
         return self.X[idx], self.y[idx]
 
-
 # Model
 class HealthLSTMOrdinal(nn.Module):
     def __init__(self, input_size=21, hidden_size=64):
@@ -747,7 +681,6 @@ class HealthLSTMOrdinal(nn.Module):
     def forward(self, x):
         _, (h, _) = self.lstm(x)
         return self.fc(h[-1])  # scalar output
-
 
 # Setup
 dataset = TurbofanOrdinalDataset(df)
@@ -781,11 +714,9 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-
 # --- code cell ---
 
 # ! pip install coral-pytorch  # Jupyter-only
-
 
 # --- code cell ---
 
@@ -825,32 +756,10 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # ----- DATASET -----
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        self.seq_len = seq_len
-        X, y = [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            X_vals = unit_df[sensor_cols].values
-            y_vals = unit_df["HealthState"].values
-            for i in range(len(X_vals) - seq_len):
-                X.append(X_vals[i : i + seq_len])
-                y.append(y_vals[i + seq_len])
-        self.X = torch.from_numpy(np.array(X)).float()
-        self.y = torch.from_numpy(np.array(y)).long()
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
 
 dataset = TurbofanDataset(df)
 loader = DataLoader(dataset, batch_size=32, shuffle=True)
-
 
 # ----- BASE LSTM -----
 class LSTMBackbone(nn.Module):
@@ -863,7 +772,6 @@ class LSTMBackbone(nn.Module):
         _, (h, _) = self.lstm(x)
         return h[-1]
 
-
 # ----- MODEL WRAPPERS -----
 class ScalarRegression(nn.Module):
     def __init__(self):
@@ -874,7 +782,6 @@ class ScalarRegression(nn.Module):
     def forward(self, x):
         return self.output(self.backbone(x))
 
-
 class CornModel(nn.Module):
     def __init__(self, num_classes=3):
         super().__init__()
@@ -884,7 +791,6 @@ class CornModel(nn.Module):
     def forward(self, x):
         return self.output(self.backbone(x))
 
-
 class OrdinalLogitWrapper(nn.Module):
     def __init__(self, input_size=21, hidden_size=64, num_classes=3):
         super().__init__()
@@ -893,7 +799,6 @@ class OrdinalLogitWrapper(nn.Module):
 
     def forward(self, x):
         return self.ordinal(self.backbone(x))
-
 
 # ----- TRAINING LOOP -----
 def train_model(model, loss_fn, transform_output=None, epochs=20):
@@ -925,7 +830,6 @@ def train_model(model, loss_fn, transform_output=None, epochs=20):
             f"Epoch {epoch + 1:2d}: Loss = {total_loss:.2f}, MSE = {mse_trace[-1]:.4f}"
         )
     return loss_trace, mse_trace
-
 
 # ----- BENCHMARK RUN -----
 print("\\n== Scalar Regression ==")
@@ -961,7 +865,6 @@ plt.legend()
 plt.grid(True)
 plt.tight_layout()
 plt.show()
-
 
 # --- code cell ---
 
@@ -1000,43 +903,12 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # --------- Dataset ---------
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        X, y = [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            X_vals = unit_df[sensor_cols].values
-            y_vals = unit_df["HealthState"].values
-            for i in range(len(X_vals) - seq_len):
-                X.append(X_vals[i : i + seq_len])
-                y.append(y_vals[i + seq_len])
-        self.X = torch.tensor(np.array(X), dtype=torch.float32)
-        self.y = torch.tensor(np.array(y), dtype=torch.long)
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
 
 dataset = TurbofanDataset(df)
 train_loader = DataLoader(dataset, batch_size=64, shuffle=True)
 
-
 # --------- Backbone ---------
-class LSTMBackbone(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-        self.hidden_size = hidden_size
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return h[-1]
-
 
 # --------- Models ---------
 class MSEModel(nn.Module):
@@ -1048,7 +920,6 @@ class MSEModel(nn.Module):
     def forward(self, x):
         return self.output(self.backbone(x))
 
-
 class CORNModel(nn.Module):
     def __init__(self, num_classes=3):
         super().__init__()
@@ -1057,7 +928,6 @@ class CORNModel(nn.Module):
 
     def forward(self, x):
         return self.output(self.backbone(x))
-
 
 class CORALModel(nn.Module):
     def __init__(self, num_classes=3):
@@ -1070,7 +940,6 @@ class CORALModel(nn.Module):
         logits = self.coral(features)
         probas = torch.sigmoid(logits)
         return logits, probas
-
 
 # --------- Training Loop ---------
 def train(model, loss_fn, output_fn, epochs=20):
@@ -1110,7 +979,6 @@ def train(model, loss_fn, output_fn, epochs=20):
         print(f"Epoch {epoch + 1:2d}: Loss={avg_loss:.4f}, MSE={avg_mse:.4f}")
     return loss_trace, mse_trace
 
-
 # --------- Run Experiments ---------
 print("\n--- Training Scalar MSE Model ---")
 mse_model = MSEModel()
@@ -1144,7 +1012,6 @@ plt.tight_layout()
 plt.savefig("health_lstm_corn_coral_mse.png")
 plt.show()
 
-
 # --- code cell ---
 
 import time
@@ -1159,7 +1026,6 @@ from spacecutter.losses import CumulativeLinkLoss
 from spacecutter.models import OrdinalLogisticModel
 from torch.utils.data import DataLoader
 
-
 # ----- LSTM-based Predictor -----
 class LSTMPredictor(nn.Module):
     def __init__(self, input_size=21, hidden_size=64):
@@ -1173,7 +1039,6 @@ class LSTMPredictor(nn.Module):
         _, (h, _) = self.lstm(x)
         return self.output(h[-1])
 
-
 # ----- Prepare data from DataLoader to numpy for skorch -----
 def dataloader_to_numpy(loader):
     X_list, y_list = [], []
@@ -1183,7 +1048,6 @@ def dataloader_to_numpy(loader):
     X = np.vstack(X_list)
     y = np.concatenate(y_list).reshape(-1, 1)
     return X, y
-
 
 # Assumes train_loader is available from previous script
 X_np, y_np = dataloader_to_numpy(train_loader)
@@ -1247,11 +1111,9 @@ plt.tight_layout()
 plt.savefig("runtime_vs_mse_with_spacecutter.png")
 plt.show()
 
-
 # --- code cell ---
 
 # ! pip install spacecutter skorch  # Jupyter-only
-
 
 # --- code cell ---
 
@@ -1271,7 +1133,6 @@ plt.grid(True)
 plt.tight_layout()
 plt.savefig("runtime_vs_mse_updated.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -1312,113 +1173,16 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # --------- Dataset ---------
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        X, y = [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            X_vals = unit_df[sensor_cols].values
-            y_vals = unit_df["HealthState"].values
-            for i in range(len(X_vals) - seq_len):
-                X.append(X_vals[i : i + seq_len])
-                y.append(y_vals[i + seq_len])
-        self.X = torch.tensor(np.array(X), dtype=torch.float32)
-        self.y = torch.tensor(np.array(y), dtype=torch.long)
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
 
 dataset = TurbofanDataset(df)
 loader = DataLoader(dataset, batch_size=64, shuffle=True)
 
-
 # --------- Base LSTM ---------
-class LSTMBackbone(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-        self.hidden_size = hidden_size
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return h[-1]
-
 
 # --------- Models ---------
-class MSEModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.out = nn.Linear(self.backbone.hidden_size, 1)
-
-    def forward(self, x):
-        return self.out(self.backbone(x))
-
-
-class CORNModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.out = nn.Linear(self.backbone.hidden_size, 2)
-
-    def forward(self, x):
-        return self.out(self.backbone(x))
-
-
-class CORALModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.coral = CoralLayer(self.backbone.hidden_size, 3)
-
-    def forward(self, x):
-        logits = self.coral(self.backbone(x))
-        return logits, torch.sigmoid(logits)
-
 
 # --------- Unified Training Function ---------
-def train(model, loss_fn, output_fn, is_coral=False, epochs=20):
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
-    loss_hist, mse_hist = [], []
-    for epoch in range(epochs):
-        model.train()
-        total_loss, total_mse, count = 0, 0, 0
-        for X_batch, y_batch in loader:
-            y_batch = y_batch.to(torch.long)
-            if is_coral:
-                logits, probas = model(X_batch)
-                levels = levels_from_labelbatch(y_batch, 3).float()
-                loss = coral_loss(logits, levels)
-                preds = output_fn(probas)
-            else:
-                logits = model(X_batch)
-                if loss_fn == corn_loss:
-                    loss = loss_fn(logits, y_batch, 3)
-                    preds = output_fn(logits)
-                else:
-                    loss = loss_fn(logits.squeeze(), y_batch.float())
-                    preds = logits.squeeze()
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-            total_loss += loss.item()
-            total_mse += (
-                ((preds.clamp(0, 2).round() - y_batch.float()) ** 2).sum().item()
-            )
-            count += y_batch.size(0)
-        loss_hist.append(total_loss)
-        mse_hist.append(total_mse / count)
-        print(
-            f"Epoch {epoch + 1:2d}: Loss={total_loss:.4f}, MSE={total_mse / count:.4f}"
-        )
-    return loss_hist, mse_hist
-
 
 # --------- Train All Three Models ---------
 print("\\n--- Scalar MSE ---")
@@ -1461,7 +1225,6 @@ plt.tight_layout()
 plt.savefig("final_runtime_vs_mse.png")
 plt.show()
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -1492,7 +1255,6 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # --------- Helper: Get transitions ---------
 def get_transitions(preds):
     transitions = []
@@ -1500,7 +1262,6 @@ def get_transitions(preds):
         if preds[i] != preds[i - 1]:
             transitions.append((i, preds[i - 1], preds[i]))
     return transitions
-
 
 def shade_regions(ax, cycles, states, level, color, alpha):
     in_block = False
@@ -1514,7 +1275,6 @@ def shade_regions(ax, cycles, states, level, color, alpha):
             in_block = False
     if in_block:
         ax.axvspan(start, cycles[-1], color=color, alpha=alpha)
-
 
 # --------- Select 2 engines ---------
 units = df["unit"].unique()[:2]
@@ -1566,7 +1326,6 @@ plt.tight_layout()
 plt.savefig("coral_health_transitions_2_engines.png")
 plt.show()
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -1597,29 +1356,7 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # --------- Helper: Smooth transition detection ---------
-def get_transitions(preds):
-    transitions = []
-    for i in range(1, len(preds)):
-        if preds[i] != preds[i - 1]:
-            transitions.append((i, preds[i - 1], preds[i]))
-    return transitions
-
-
-def shade_regions(ax, x, states, level, color, alpha):
-    in_block = False
-    for i in range(len(states)):
-        if states[i] == level and not in_block:
-            start = x[i]
-            in_block = True
-        elif states[i] != level and in_block:
-            end = x[i]
-            ax.axvspan(start, end, color=color, alpha=alpha)
-            in_block = False
-    if in_block:
-        ax.axvspan(start, x[-1], color=color, alpha=alpha)
-
 
 # --------- Select engines and plot ---------
 units = df["unit"].unique()[:2]
@@ -1705,11 +1442,9 @@ for idx, unit in enumerate(units):
     xticks = [x_norm[0], x_norm[25], x_norm[-1]]
     ax.set_xticks(xticks)
 
-
 plt.tight_layout()
 plt.savefig("transition_last50_comparison.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -1756,29 +1491,6 @@ df["HealthState"] = pd.cut(
 sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
-
-
-def get_transitions(preds):
-    transitions = []
-    for i in range(1, len(preds)):
-        if preds[i] != preds[i - 1]:
-            transitions.append((i, preds[i - 1], preds[i]))
-    return transitions
-
-
-def shade_regions(ax, x, states, level, color, alpha):
-    in_block = False
-    for i in range(len(states)):
-        if states[i] == level and not in_block:
-            start = i
-            in_block = True
-        elif states[i] != level and in_block:
-            end = i
-            ax.axvspan(start, end, color=color, alpha=alpha)
-            in_block = False
-    if in_block:
-        ax.axvspan(start, len(states) - 1, color=color, alpha=alpha)
-
 
 units = df["unit"].unique()[:4]
 fig, axes = plt.subplots(len(units), 1, figsize=(10, 8), sharex=False)
@@ -1854,7 +1566,6 @@ plt.tight_layout()
 plt.savefig("health_transitions_minimalist.png", dpi=300)
 plt.show()
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -1899,17 +1610,6 @@ df["HealthState"] = pd.cut(
 sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
-
-
-def get_transitions(preds, min_gap=3):
-    transitions = []
-    last_idx = -min_gap
-    for i in range(1, len(preds)):
-        if preds[i] != preds[i - 1] and (i - last_idx) >= min_gap:
-            transitions.append((i, preds[i - 1], preds[i]))
-            last_idx = i
-    return transitions
-
 
 units = df["unit"].unique()[:4]
 fig, axes = plt.subplots(len(units), 1, figsize=(10, 9), sharex=False)
@@ -1996,7 +1696,6 @@ plt.tight_layout()
 plt.savefig("health_transitions_cleaned.png", dpi=300)
 plt.show()
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -2042,17 +1741,6 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
-def get_transitions(preds, min_gap=3):
-    transitions = []
-    last_idx = -min_gap
-    for i in range(1, len(preds)):
-        if preds[i] != preds[i - 1] and (i - last_idx) >= min_gap:
-            transitions.append((i, preds[i - 1], preds[i]))
-            last_idx = i
-    return transitions
-
-
 def get_state_blocks(y_vals, x_vals):
     blocks = []
     current = y_vals[0]
@@ -2064,7 +1752,6 @@ def get_state_blocks(y_vals, x_vals):
             current = y_vals[i]
     blocks.append((current, start, x_vals[-1]))
     return blocks
-
 
 units = df["unit"].unique()[:4]
 fig, axes = plt.subplots(len(units), 1, figsize=(10, 9), sharex=False)
@@ -2152,11 +1839,9 @@ plt.tight_layout()
 plt.savefig("health_transitions_final.png", dpi=300)
 plt.show()
 
-
 # --- code cell ---
 
 from collections import defaultdict
-
 
 def transition_deltas(true_seq, pred_seq, offset_range):
     """
@@ -2180,7 +1865,6 @@ def transition_deltas(true_seq, pred_seq, offset_range):
             results[f"{from_state}→{to_state}"].append(delta)
 
     return results
-
 
 # Compute average transition deltas across all engines
 engine_ids = df["unit"].unique()[:4]
@@ -2224,7 +1908,6 @@ for unit in engine_ids:
 # Compute average deltas
 average_deltas = {k: np.mean(v) for k, v in delta_summary.items()}
 average_deltas
-
 
 # --- code cell ---
 
@@ -2291,7 +1974,6 @@ policy_df.sort_values(by=["Model", "Unit", "Cycle"], inplace=True)
 # Add previous predicted state per engine and model
 policy_df["PrevPred"] = policy_df.groupby(["Model", "Unit"])["PredictedState"].shift(1)
 
-
 # Define actions
 def action_policy(row):
     if row["PredictedState"] == 2:
@@ -2301,9 +1983,7 @@ def action_policy(row):
     else:
         return "wait"
 
-
 policy_df["Action"] = policy_df.apply(action_policy, axis=1)
-
 
 # Define failure risk mapping based on predicted state
 def failure_risk(row):
@@ -2314,7 +1994,6 @@ def failure_risk(row):
         return base_risk * 0.75
     else:
         return base_risk
-
 
 policy_df["FailureRisk"] = policy_df.apply(failure_risk, axis=1)
 policy_df["Cost"] = policy_df["Action"].map({"intervene": 100, "review": 30, "wait": 0})
@@ -2343,7 +2022,6 @@ plt.xlabel("Cycle")
 plt.tight_layout()
 plt.savefig("/mnt/data/engine_policy_simulation.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -2383,28 +2061,7 @@ policy_df = pd.DataFrame(simulated_records)
 policy_df.sort_values(by=["Model", "Unit", "Cycle"], inplace=True)
 policy_df["PrevPred"] = policy_df.groupby(["Model", "Unit"])["PredictedState"].shift(1)
 
-
-def action_policy(row):
-    if row["PredictedState"] == 2:
-        return "intervene"
-    elif row["PrevPred"] == 0 and row["PredictedState"] == 1:
-        return "review"
-    else:
-        return "wait"
-
-
 policy_df["Action"] = policy_df.apply(action_policy, axis=1)
-
-
-def failure_risk(row):
-    base_risk = [0.01, 0.1, 0.3][int(row["PredictedState"])]
-    if row["Action"] == "intervene":
-        return base_risk * 0.5
-    elif row["Action"] == "review":
-        return base_risk * 0.75
-    else:
-        return base_risk
-
 
 policy_df["FailureRisk"] = policy_df.apply(failure_risk, axis=1)
 policy_df["Cost"] = policy_df["Action"].map({"intervene": 100, "review": 30, "wait": 0})
@@ -2414,17 +2071,13 @@ final_summary = (
     policy_df.groupby("Model")[["FailureRisk", "Cost"]].sum().round(2).reset_index()
 )
 
-
 # --- code cell ---
 
 final_summary
 
-
 # --- duplicate code cell omitted (identical to earlier cell) ---
 
-
 # --- duplicate code cell omitted (identical to earlier cell) ---
-
 
 # --- code cell ---
 
@@ -2446,11 +2099,9 @@ baseline_summary["Model"] = "No Action"
 # Combine with previous policy results
 full_comparison = pd.concat([final_summary, baseline_summary], ignore_index=True)
 
-
 # --- code cell ---
 
 full_comparison
-
 
 # --- code cell ---
 
@@ -2466,7 +2117,6 @@ plt.grid(False)
 plt.tight_layout()
 plt.savefig("final_runtime_vs_mse.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -2551,7 +2201,6 @@ plt.tight_layout()
 plt.savefig("confusion_matrices.png")
 plt.show()
 
-
 # Policy Impact Modeling
 def decide(action):
     if action == 2:
@@ -2560,10 +2209,8 @@ def decide(action):
         return "review"
     return "none"
 
-
 df["Policy_A"] = df["Model_A"].apply(decide)
 df["Policy_B"] = df["Model_B"].apply(decide)
-
 
 def estimate_cost(policy):
     if policy == "intervene":
@@ -2572,7 +2219,6 @@ def estimate_cost(policy):
         return 5
     return 0
 
-
 def expected_loss(true_class, policy):
     base_risk = [10, 50, 100][true_class]
     if policy == "intervene":
@@ -2580,7 +2226,6 @@ def expected_loss(true_class, policy):
     elif policy == "review":
         return base_risk * 0.7
     return base_risk
-
 
 for model in ["A", "B"]:
     df[f"Cost_{model}"] = df[f"Policy_{model}"].apply(estimate_cost)
@@ -2592,7 +2237,6 @@ for model in ["A", "B"]:
 summary = df[["Total_A", "Total_B"]].mean().to_frame(name="Average Total Cost")
 print("\nPolicy Impact Summary:")
 print(summary)
-
 
 # --- code cell ---
 
@@ -2630,65 +2274,14 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # ----- Sequence Dataset with Summary Features -----
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        self.seq_data, self.targets, self.features = [], [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            X_vals = unit_df[sensor_cols].values
-            y_vals = unit_df["HealthState"].values
-            for i in range(len(X_vals) - seq_len):
-                seq = X_vals[i : i + seq_len]
-                label = y_vals[i + seq_len]
-                self.seq_data.append(seq)
-                self.targets.append(label)
-                flat = {}
-                for j, col in enumerate(sensor_cols):
-                    flat[f"{col}_mean"] = seq[:, j].mean()
-                    flat[f"{col}_std"] = seq[:, j].std()
-                    flat[f"{col}_last"] = seq[-1, j]
-                self.features.append(flat)
-
-    def __len__(self):
-        return len(self.seq_data)
-
-    def __getitem__(self, idx):
-        return (
-            torch.tensor(self.seq_data[idx], dtype=torch.float32),
-            self.targets[idx],
-            self.features[idx],
-        )
-
 
 dataset = TurbofanDataset(df)
 seq_data = torch.stack([x for x, _, _ in dataset])
 labels = torch.tensor([y for _, y, _ in dataset])
 features_df = pd.DataFrame([f for _, _, f in dataset])
 
-
 # ----- CORN Model Definition -----
-class LSTMBackbone(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-        self.hidden_size = hidden_size
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return h[-1]
-
-
-class CORNModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.out = nn.Linear(self.backbone.hidden_size, 2)
-
-    def forward(self, x):
-        return self.out(self.backbone(x))
-
 
 model = CORNModel()
 model.eval()
@@ -2724,7 +2317,6 @@ plt.tight_layout()
 plt.savefig("shap_summary_corn_fd003_full.png")
 plt.show()
 
-
 # --- code cell ---
 
 from collections import Counter
@@ -2761,65 +2353,14 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # ----- Sequence Dataset with Summary Features -----
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        self.seq_data, self.targets, self.features = [], [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            X_vals = unit_df[sensor_cols].values
-            y_vals = unit_df["HealthState"].values
-            for i in range(len(X_vals) - seq_len):
-                seq = X_vals[i : i + seq_len]
-                label = y_vals[i + seq_len]
-                self.seq_data.append(seq)
-                self.targets.append(label)
-                flat = {}
-                for j, col in enumerate(sensor_cols):
-                    flat[f"{col}_mean"] = seq[:, j].mean()
-                    flat[f"{col}_std"] = seq[:, j].std()
-                    flat[f"{col}_last"] = seq[-1, j]
-                self.features.append(flat)
-
-    def __len__(self):
-        return len(self.seq_data)
-
-    def __getitem__(self, idx):
-        return (
-            torch.tensor(self.seq_data[idx], dtype=torch.float32),
-            self.targets[idx],
-            self.features[idx],
-        )
-
 
 dataset = TurbofanDataset(df)
 seq_data = torch.stack([x for x, _, _ in dataset])
 labels = torch.tensor([y for _, y, _ in dataset])
 features_df = pd.DataFrame([f for _, _, f in dataset])
 
-
 # ----- CORN Model Definition -----
-class LSTMBackbone(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-        self.hidden_size = hidden_size
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return h[-1]
-
-
-class CORNModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.out = nn.Linear(self.backbone.hidden_size, 2)
-
-    def forward(self, x):
-        return self.out(self.backbone(x))
-
 
 model = CORNModel()
 model.eval()
@@ -2864,7 +2405,6 @@ force_plot = shap.force_plot(
 plt.tight_layout()
 plt.savefig("shap_force_plot_instance100.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -2935,7 +2475,6 @@ boosted_mae = mean_absolute_error(y_test, y_pred_combo)
     "Boosted Hybrid MAE": boosted_mae,
 }
 
-
 # --- code cell ---
 
 # Full Ensemble Pipeline for Ordered Health State Prediction (FD003)
@@ -2990,70 +2529,16 @@ params = {"objective": "regression_l1", "verbosity": -1}
 model_gbm = lgb.train(params, train_data, num_boost_round=100)
 y_pred_gbm = model_gbm.predict(X_test).round().clip(0, 2).astype(int)
 
-
 # Dataset for LSTM models
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        X, y = [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            X_vals = unit_df[sensor_cols].values
-            y_vals = unit_df["HealthState"].values
-            for i in range(len(X_vals) - seq_len):
-                X.append(X_vals[i : i + seq_len])
-                y.append(y_vals[i + seq_len])
-        self.X = torch.tensor(np.array(X), dtype=torch.float32)
-        self.y = torch.tensor(np.array(y), dtype=torch.long)
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
 
 # Define LSTM backbone
-class LSTMBackbone(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-        self.hidden_size = hidden_size
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return h[-1]
-
 
 # CORN model
-class CORNModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.out = nn.Linear(self.backbone.hidden_size, 2)
-
-    def forward(self, x):
-        return self.out(self.backbone(x))
-
 
 # Train CORN
-def train(model, loss_fn, output_fn, is_coral=False, epochs=5):
-    loader = DataLoader(TurbofanDataset(df), batch_size=64, shuffle=True)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
-    for epoch in range(epochs):
-        model.train()
-        for X_batch, y_batch in loader:
-            y_batch = y_batch.to(torch.long)
-            logits = model(X_batch)
-            loss = loss_fn(logits, y_batch, 3)
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-    return model
-
 
 corn_model = CORNModel()
 train(corn_model, corn_loss, lambda x: corn_label_from_logits(x).float())
-
 
 # Predict with CORN on test set (sequence-based)
 def get_lstm_preds(model, df, seq_len=30):
@@ -3069,7 +2554,6 @@ def get_lstm_preds(model, df, seq_len=30):
         logits = model(X_test_seq)
         y_pred = corn_label_from_logits(logits).numpy().astype(int)
     return y_pred
-
 
 y_pred_lstm = get_lstm_preds(corn_model, df)
 
@@ -3100,7 +2584,6 @@ mae_stack = mean_absolute_error(y_test[: len(X_stack)], y_pred_stack)
 
 print(f"Averaging Ensemble - Accuracy: {acc_avg:.4f}, MAE: {mae_avg:.4f}")
 print(f"Stacked Ensemble - Accuracy: {acc_stack:.4f}, MAE: {mae_stack:.4f}")
-
 
 # --- code cell ---
 
@@ -3162,86 +2645,18 @@ params = {"objective": "regression_l1", "verbosity": -1}
 model_gbm = lgb.train(params, train_data, num_boost_round=100)
 y_pred_gbm = model_gbm.predict(X_test).round().clip(0, 2).astype(int)
 
-
 # Dataset for LSTM models
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        X, y = [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            X_vals = unit_df[sensor_cols].values
-            y_vals = unit_df["HealthState"].values
-            for i in range(len(X_vals) - seq_len):
-                X.append(X_vals[i : i + seq_len])
-                y.append(y_vals[i + seq_len])
-        self.X = torch.tensor(np.array(X), dtype=torch.float32)
-        self.y = torch.tensor(np.array(y), dtype=torch.long)
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
 
 # Define LSTM backbone
-class LSTMBackbone(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-        self.hidden_size = hidden_size
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return h[-1]
-
 
 # CORN model
-class CORNModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.out = nn.Linear(self.backbone.hidden_size, 2)
-
-    def forward(self, x):
-        return self.out(self.backbone(x))
-
 
 # Train CORN
-def train(model, loss_fn, output_fn, is_coral=False, epochs=5):
-    loader = DataLoader(TurbofanDataset(df), batch_size=64, shuffle=True)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
-    for epoch in range(epochs):
-        model.train()
-        for X_batch, y_batch in loader:
-            y_batch = y_batch.to(torch.long)
-            logits = model(X_batch)
-            loss = loss_fn(logits, y_batch, 3)
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-    return model
-
 
 corn_model = CORNModel()
 train(corn_model, corn_loss, lambda x: corn_label_from_logits(x).float())
 
-
 # Predict with CORN on test set (sequence-based)
-def get_lstm_preds(model, df, seq_len=30):
-    model.eval()
-    X_test_seq = []
-    for unit in df["unit"].unique():
-        unit_df = df[df["unit"] == unit].sort_values("cycle")
-        X_vals = unit_df[sensor_cols].values
-        for i in range(len(X_vals) - seq_len):
-            X_test_seq.append(X_vals[i : i + seq_len])
-    X_test_seq = torch.tensor(np.array(X_test_seq), dtype=torch.float32)
-    with torch.no_grad():
-        logits = model(X_test_seq)
-        y_pred = corn_label_from_logits(logits).numpy().astype(int)
-    return y_pred
-
 
 y_pred_lstm = get_lstm_preds(corn_model, df)
 
@@ -3269,7 +2684,6 @@ mae_stack = mean_absolute_error(y_test, y_pred_stack)
 
 print(f"Averaging Ensemble - Accuracy: {acc_avg:.4f}, MAE: {mae_avg:.4f}")
 print(f"Stacked Ensemble - Accuracy: {acc_stack:.4f}, MAE: {mae_stack:.4f}")
-
 
 # --- code cell ---
 
@@ -3309,68 +2723,14 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # --- Dataset for CORN ---
-class TurbofanDataset(Dataset):
-    def __init__(self, df, seq_len=30):
-        self.X, self.y = [], []
-        for unit in df["unit"].unique():
-            unit_df = df[df["unit"] == unit].sort_values("cycle")
-            sensor_data = unit_df[sensor_cols].values
-            labels = unit_df["HealthState"].values
-            for i in range(len(sensor_data) - seq_len):
-                self.X.append(sensor_data[i : i + seq_len])
-                self.y.append(labels[i + seq_len])
-        self.X = torch.tensor(self.X, dtype=torch.float32)
-        self.y = torch.tensor(self.y, dtype=torch.long)
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
 
 dataset = TurbofanDataset(df)
 loader = DataLoader(dataset, batch_size=64, shuffle=True)
 
-
 # --- CORN LSTM Model ---
-class LSTMBackbone(nn.Module):
-    def __init__(self, input_size=21, hidden_size=64):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
-
-    def forward(self, x):
-        _, (h, _) = self.lstm(x)
-        return h[-1]
-
-
-class CORNModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.backbone = LSTMBackbone()
-        self.out = nn.Linear(64, 2)  # For 3 classes
-
-    def forward(self, x):
-        return self.out(self.backbone(x))
-
 
 # --- Train CORN LSTM ---
-def train(model, loss_fn, output_fn, epochs=10):
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
-    model.train()
-    for epoch in range(epochs):
-        total_loss = 0
-        for X_batch, y_batch in loader:
-            logits = model(X_batch)
-            loss = loss_fn(logits, y_batch, 3)
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-            total_loss += loss.item()
-        print(f"Epoch {epoch + 1:2d}: Loss = {total_loss:.4f}")
-
 
 corn_model = CORNModel()
 train(corn_model, corn_loss, corn_label_from_logits)
@@ -3398,7 +2758,6 @@ params = {"objective": "regression_l1", "verbosity": -1}
 model_gbm = lgb.train(params, train_data, num_boost_round=100)
 y_pred_gbm = model_gbm.predict(X_test).round().clip(0, 2).astype(int)
 
-
 # --- CORN Predictions on Test Set ---
 def get_corn_preds(model, df, seq_len=30):
     model.eval()
@@ -3415,7 +2774,6 @@ def get_corn_preds(model, df, seq_len=30):
                 pred = corn_label_from_logits(logits).item()
                 preds.append(pred)
     return np.array(preds)
-
 
 corn_input_df = df_seq.iloc[X_test.index].copy()
 corn_input_df["unit"] = df_seq.iloc[X_test.index]["unit"].values
@@ -3447,7 +2805,6 @@ mae_stack = mean_absolute_error(y_test, y_pred_stack)
 print(f"\nAveraging Ensemble - Accuracy: {acc_avg:.4f}, MAE: {mae_avg:.4f}")
 print(f"Stacked Ensemble   - Accuracy: {acc_stack:.4f}, MAE: {mae_stack:.4f}")
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -3470,7 +2827,6 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # --- Extract rolling window features per unit ---
 def extract_features(unit_df, window=30):
     records = []
@@ -3488,7 +2844,6 @@ def extract_features(unit_df, window=30):
         }
         records.append(row)
     return records
-
 
 # --- Apply to all units ---
 all_records = []
@@ -3529,22 +2884,18 @@ plt.ylabel("Survival Probability")
 plt.grid(True)
 plt.show()
 
-
 # --- Real-time Risk Prediction Example ---
 def predict_distress_risk(row, model):
     return model.predict_partial_hazard(row.to_frame().T).values[0]
-
 
 latest_sample = df_labeled[df_labeled["cycle"] == df_labeled["cycle"].max()]
 latest_features = latest_sample[["mean", "std", "skew", "kurtosis", "rms"]].iloc[0]
 risk_score = predict_distress_risk(latest_features, cph)
 print("Distress risk score:", risk_score)
 
-
 # --- code cell ---
 
 # !pip install lifelines  # Jupyter-only
-
 
 # --- code cell ---
 
@@ -3568,20 +2919,7 @@ sensor_cols = [f"sensor_{i}" for i in range(1, 22)]
 scaler = MinMaxScaler()
 df[sensor_cols] = scaler.fit_transform(df[sensor_cols])
 
-
 # --- Extract features per cycle ---
-def extract_features(row):
-    values = row[sensor_cols].values
-    return pd.Series(
-        {
-            "mean": values.mean(),
-            "std": values.std(),
-            "skew": skew(values),
-            "kurtosis": kurtosis(values),
-            "rms": np.sqrt(np.mean(values**2)),
-        }
-    )
-
 
 feature_df = df.copy()
 features = feature_df.apply(extract_features, axis=1)
@@ -3618,17 +2956,12 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-
 # --- Real-Time Hazard Score ---
-def predict_distress_risk(row, model):
-    return model.predict_partial_hazard(row.to_frame().T).values[0]
-
 
 latest_cycle = df_labeled[df_labeled["cycle"] == df_labeled["cycle"].max()]
 latest_features = latest_cycle[["mean", "std", "skew", "kurtosis", "rms"]].iloc[0]
 risk_score = predict_distress_risk(latest_features, cph)
 print("Distress risk score:", risk_score)
-
 
 # --- code cell ---
 
@@ -3669,7 +3002,6 @@ c_index = concordance_index(
 )
 print(f"Concordance Index: {c_index:.3f}")
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -3698,7 +3030,6 @@ plt.tight_layout()
 plt.legend()
 plt.show()
 
-
 # --- code cell ---
 
 from lifelines.utils import concordance_index
@@ -3708,7 +3039,6 @@ c_index = concordance_index(
     df_labeled["time"], -df_labeled["risk_score"], df_labeled["event"]
 )
 print(f"Concordance Index (Failure): {c_index:.3f}")
-
 
 # --- code cell ---
 
@@ -3775,7 +3105,6 @@ plt.tight_layout()
 plt.legend()
 plt.show()
 
-
 # --- code cell ---
 
 from lifelines import CoxPHFitter
@@ -3795,32 +3124,17 @@ cph_strat.fit(model_df, duration_col="time", event_col="event", strata=["op_clus
 # Summary of covariates
 cph_strat.print_summary()
 
-
 # --- code cell ---
 
 from scipy.stats import kurtosis, skew
 
-
 # Recalculate per-cycle features from sensor values
-def extract_features(row):
-    values = row[sensor_cols].values
-    return pd.Series(
-        {
-            "mean": values.mean(),
-            "std": values.std(),
-            "skew": skew(values),
-            "kurtosis": kurtosis(values),
-            "rms": np.sqrt(np.mean(values**2)),
-        }
-    )
-
 
 features = df.apply(extract_features, axis=1)
 df_features = pd.concat([df[["unit", "cycle"]], features], axis=1)
 
 # Merge features into df_labeled
 df_labeled = df_labeled.merge(df_features, on=["unit", "cycle"], how="left")
-
 
 # --- code cell ---
 
@@ -3837,11 +3151,9 @@ cph_strat = CoxPHFitter()
 cph_strat.fit(model_df, duration_col="time", event_col="event", strata=["op_cluster"])
 cph_strat.print_summary()
 
-
 # --- code cell ---
 
 cph_strat.print_summary()
-
 
 # --- code cell ---
 
@@ -3913,7 +3225,6 @@ ev = EvalSurv(surv, y_time_test, y_event_test, censor_surv="km")
 c_index = ev.concordance_td()
 print(f"LogisticHazard C-index (PyCox): {c_index:.3f}")
 
-
 # --- code cell ---
 
 import matplotlib.pyplot as plt
@@ -3937,7 +3248,6 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-
 # --- code cell ---
 
 import inspect
@@ -3947,7 +3257,6 @@ from pycox.preprocessing import label_transforms
 # Inspect the signature of LabTransDiscreteTime to determine valid arguments
 signature = inspect.signature(label_transforms.LabTransDiscreteTime.__init__)
 str(signature)
-
 
 # --- code cell ---
 
@@ -4070,11 +3379,9 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-
 # --- code cell ---
 
 # !pip install --upgrade pycox  # Jupyter-only
-
 
 # --- code cell ---
 
@@ -4105,7 +3412,6 @@ surv_ds = model.predict_surv_df(X_test)
 ev_ds = EvalSurv(surv_ds, y_time_test, y_event_test, censor_surv="km")
 c_index_ds = ev_ds.concordance_td()
 print(f"📊 DeepSurv (CoxPH + NN) C-index: {c_index_ds:.3f}")
-
 
 # --- code cell ---
 
@@ -4148,7 +3454,6 @@ plt.suptitle("Truncated Survival Curve Comparison (Sample 200)", fontsize=14)
 plt.tight_layout(rect=[0, 0, 1, 0.96])
 plt.savefig("truncated_survival_curve_comparison.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -4195,7 +3500,6 @@ plt.suptitle("Survival Curve Comparison for Sample 200", fontsize=14)
 plt.tight_layout(rect=[0, 0, 1, 0.96])
 plt.savefig("survival_curve_comparison_trimmed.png")
 plt.show()
-
 
 # --- code cell ---
 
@@ -4336,7 +3640,6 @@ plt.grid(False)
 plt.legend()
 plt.tight_layout()
 plt.show()
-
 
 fig, ax = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
 
