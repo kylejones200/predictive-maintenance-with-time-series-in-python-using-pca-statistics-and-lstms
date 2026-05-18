@@ -16,3 +16,8 @@ cv:
   n_splits: 5
   strategy: time_series
   gap: 0
+lstm:
+  seq_len: 30
+  epochs: 20
+  batch_size: 32
+  hidden_size: 64

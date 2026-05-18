@@ -39,12 +39,10 @@ def prepare_data_log_rul(filepath: Path | str) -> pd.DataFrame:
         df["RUL"] = df.groupby("Fault_Diagnosis").cumcount(ascending=False) + 1
 
     df["log_RUL"] = np.log1p(df["RUL"])
-
     drop_cols = (
         ["Datetime", "Machine_ID"] if "Machine_ID" in df.columns else ["Datetime"]
     )
     df = df.drop(columns=[c for c in drop_cols if c in df.columns], errors="ignore")
-
     if "Operator_Shift_Data" in df.columns:
         df = pd.get_dummies(df, columns=["Operator_Shift_Data"], drop_first=True)
 
@@ -136,13 +134,11 @@ def run_industrial_rul(csv_path: Path, *, plot_dir: Path | None = None) -> None:
     pred_w, _w = fit_weibull(df, features, "RUL")
     df["pred_rul_weibull"] = pred_w
     conc, _c = fit_cox(df, features, "RUL")
-
     mse_e = mean_squared_error(df["RUL"], df["pred_rul_exp"])
     mse_w = mean_squared_error(df["RUL"], df["pred_rul_weibull"])
     print(f"Exponential MSE (RUL): {mse_e:.4f}")
     print(f"Weibull MSE (RUL): {mse_w:.4f}")
     print(f"Cox concordance: {conc:.3f}")
-
     pe = plot_dir or Path(".")
     pe.mkdir(parents=True, exist_ok=True)
     plot_predictions(
@@ -176,13 +172,11 @@ def run_industrial_log_rul(csv_path: Path, *, plot_dir: Path | None = None) -> N
     pred_w, _ = fit_weibull(df, features, "log_RUL")
     df["pred_log_rul_weibull"] = pred_w
     conc, _ = fit_cox(df, features, "log_RUL")
-
     mse_e = mean_squared_error(df["log_RUL"], df["pred_log_rul_exp"])
     mse_w = mean_squared_error(df["log_RUL"], df["pred_log_rul_weibull"])
     print(f"Exponential MSE (log RUL): {mse_e:.4f}")
     print(f"Weibull MSE (log RUL): {mse_w:.4f}")
     print(f"Cox concordance (log RUL): {conc:.3f}")
-
     pe = plot_dir or Path(".")
     pe.mkdir(parents=True, exist_ok=True)
     plot_predictions(

@@ -10,16 +10,34 @@ Medium article: [Predictive Maintenance with Time Series in Python Using PCA, St
 
 ```
 .
-├── README.md           # This file
-├── main.py            # Main entry point
-├── config.yaml        # Configuration file
-├── requirements.txt   # Python dependencies
-├── src/               # Core functions
-│   ├── core.py        # Predictive maintenance functions
-│   └── plotting.py    # Tufte-style plotting utilities
-├── tests/             # Unit tests
-├── data/              # Data files
-└── images/            # Generated plots and figures
+├── README.md                    # This file
+├── main.py                      # CLI entry point
+├── predictive_maintenance_RUL.py  # Same as main.py (legacy name)
+├── config.yaml                  # Data paths and model settings
+├── src/core.py                  # Poisson GLM and Weibull AFT on RUL
+├── rul/                         # LSTM health-state pipeline
+│   ├── data.py                  # CMAPSS load, RUL, sequences, unit CV splits
+│   ├── models.py                # HealthLSTM
+│   ├── train.py                 # Training loop
+│   └── evaluate.py              # Metrics and cross-validation
+├── survival/                    # Separate survival-analysis package
+├── tests/                       # Unit tests (no data files required)
+└── images/                      # Output figures
+```
+
+## Run
+
+Place `train_FD001.txt` (NASA CMAPSS) in the project root, or pass `--data-path`.
+
+```bash
+# Statistical RUL models + LSTM health-state CV (default)
+python main.py
+
+# Only Poisson GLM / Weibull AFT
+python main.py --task statistical --plot
+
+# Only LSTM cross-validation
+python main.py --task lstm
 ```
 
 ## Configuration

@@ -31,7 +31,6 @@ def main() -> None:
     )
     args = parser.parse_args()
     data_dir = args.data_dir.resolve()
-
     if args.command == "cmapss":
         train = data_dir / "train_FD001.txt"
         if not train.is_file():

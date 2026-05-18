@@ -3,9 +3,6 @@
 Generated script to create Tufte-style visualizations
 """
 
-import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader, TensorDataset
 import logging
 from pathlib import Path
 
@@ -38,10 +35,8 @@ def savefig_tufte(filename, **kwargs):
     logger.info(f"Saved: {filename}")
 
 
-
 def main():
     plt.savefig = savefig_tufte
-
     # (Placeholder script – replace with real predictive maintenance visualizations as needed.)
     logger.info("All images generated successfully!")
 

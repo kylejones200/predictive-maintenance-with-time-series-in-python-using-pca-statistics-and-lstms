@@ -1,16 +1,7 @@
-"""Generated from Jupyter notebook: predictive_maintenance_RUL
+#!/usr/bin/env python3
+"""Entry point kept for compatibility with the original notebook filename."""
 
-Run the full notebook pipeline or import focused modules from ``rul``.
-"""
-from __future__ import annotations
-
-from rul.steps import PIPELINE
-
-
-def main() -> None:
-    for step in PIPELINE:
-        step()
-
+from main import main
 
 if __name__ == "__main__":
     main()

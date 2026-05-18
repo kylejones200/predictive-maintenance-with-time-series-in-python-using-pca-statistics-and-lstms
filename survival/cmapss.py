@@ -95,7 +95,6 @@ def simulate_censoring(
     units = df["unit_number"].unique()
     n_c = max(1, int(censor_rate * len(units)))
     censored_units = set(rng.choice(units, size=n_c, replace=False))
-
     for unit in censored_units:
         max_cycle = df_c.loc[df_c["unit_number"] == unit, "time_in_cycles"].max()
         cutoff = int(max_cycle * 0.7)
@@ -193,18 +192,15 @@ def run_cmapss(
     out_dir.mkdir(parents=True, exist_ok=True)
     df = load_cmapss(train_path)
     df_model = model_subset(df)
-
     glm = fit_poisson_log_glm(df_model)
     df_model["predicted_rul_exp"] = glm.predict(
         sm.add_constant(df_model[["sensor_measurement_2", "sensor_measurement_3"]])
     )
     print(glm.summary())
-
     aft = fit_weibull_aft_two_sensors(df_model)
     print(aft.summary)
     cov = df_model[["sensor_measurement_2", "sensor_measurement_3"]]
     df_model["predicted_rul_weibull"] = aft.predict_median(cov)
-
     _plot_actual_vs_pred(
         df_model["RUL"],
         df_model["predicted_rul_exp"],
@@ -219,7 +215,6 @@ def run_cmapss(
         "Predicted RUL",
         out_dir / "weibull_regression_rul.png",
     )
-
     x_s = df_model[["sensor_measurement_2", "sensor_measurement_3"]]
     y = df_model["RUL"]
     rf = RandomForestRegressor(n_estimators=100, max_depth=10, random_state=42)
@@ -232,7 +227,6 @@ def run_cmapss(
         f"GLM RMSE: {np.sqrt(mean_squared_error(y, df_model['predicted_rul_exp'])):.2f} | "
         f"Weibull RMSE: {np.sqrt(mean_squared_error(y, df_model['predicted_rul_weibull'])):.2f}"
     )
-
     rmse_pca, _ = apply_pca_weibull(
         df, log_sensors=False, out_plot=out_dir / "weibull_pca_rul.png"
     )
@@ -242,11 +236,9 @@ def run_cmapss(
     print(
         f"Weibull + PCA RMSE: {rmse_pca:.2f} | Weibull + log-PCA RMSE: {rmse_logpca:.2f}"
     )
-
     df_c = simulate_censoring(df)
     cox = fit_cox_censored(df_c)
     print("Cox PH concordance (censored simulation):", float(cox.concordance_index_))
-
     if run_deepsurv:
         run_pycox_deepsurv(df_c)
 
@@ -283,20 +275,17 @@ def run_cmapss_nonlinear_sensors(train_path: Path) -> None:
         "sensor_3_sq",
         "sensor_2_x_3",
     ]
-
     x_lin = sm.add_constant(df_model[["sensor_measurement_2", "sensor_measurement_3"]])
     exp_m = sm.GLM(
         df_model["RUL"], x_lin, family=sm.families.Poisson(link=sm.families.links.Log())
     ).fit()
     df_model["rul_pred_exp"] = exp_m.predict(x_lin)
-
     df_model["event_observed"] = 1
     wdf = df_model[["RUL", "event_observed"] + features].copy()
     wdf["RUL"] = wdf["RUL"].clip(lower=1e-3)
     w = WeibullAFTFitter()
     w.fit(wdf, duration_col="RUL", event_col="event_observed")
     df_model["rul_pred_weibull"] = w.predict_median(df_model[features])
-
     cdf = df_model[["RUL", "event_observed"] + features].copy()
     cdf["RUL"] = cdf["RUL"].clip(lower=1e-3)
     c = CoxPHFitter()
@@ -312,7 +301,6 @@ def run_cmapss_nonlinear_sensors(train_path: Path) -> None:
         f"Weibull (nonlinear features) RMSE: {_rmse(df_model['RUL'], df_model['rul_pred_weibull']):.2f}"
     )
     print(f"Cox concordance (nonlinear features): {float(c.concordance_index_):.3f}")
-
     _plot_actual_vs_pred(
         df_model["RUL"],
         df_model["rul_pred_exp"],

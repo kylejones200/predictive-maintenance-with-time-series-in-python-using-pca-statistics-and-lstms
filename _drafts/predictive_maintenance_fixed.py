@@ -26,7 +26,6 @@ np.random.seed(42)
 
 signalplot.apply(font_family="serif")
 
-
 # NASA CMAPSS FD001 required:
 # - train_FD001.txt (space-separated, no header)
 # - RUL_FD001.txt   (single column)
@@ -120,7 +119,6 @@ def main(plot: bool = False):
         "sensor_17",
         "sensor_2",
     ]
-
     # RF sequence classifier
     X_rf, y_rf, u_rf = make_rf_sequences(df, "sensor_9", window=30)
     rf_results = []
@@ -133,7 +131,6 @@ def main(plot: bool = False):
         "RF mean metrics:",
         {k: np.nanmean([m[k] for m in rf_results]) for k in rf_results[0]},
     )
-
     # LSTM leakage-free (fit scaler+PCA on train per fold)
     X, y, u = make_lstm_sequences(df, selected_sensors, window=30)
     lstm_results = []
@@ -182,7 +179,6 @@ def main(plot: bool = False):
         "LSTM mean metrics:",
         {k: np.nanmean([m[k] for m in lstm_results]) for k in lstm_results[0]},
     )
-
     # Engine plot from last fold transforms
     if last_fold is not None:
         scaler, pca, model = last_fold
