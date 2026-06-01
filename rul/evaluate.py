@@ -104,6 +104,38 @@ def cross_validate_health_lstm(
     return pd.DataFrame(rows)
 
 
+def main() -> None:
+    import sys
+    from pathlib import Path
+
+    project_root = Path(__file__).resolve().parents[1]
+    if str(project_root) not in sys.path:
+        sys.path.insert(0, str(project_root))
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    from rul.data import CMAPSS_COLUMNS, add_health_state, add_rul
+
+    np.random.seed(42)
+    rows = []
+    for unit in range(1, 6):
+        for cycle in range(1, 41):
+            rows.append([unit, cycle, 0.0, 0.0, 0.0, *np.random.randn(21).tolist()])
+    df = pd.DataFrame(rows, columns=CMAPSS_COLUMNS)
+    df = add_health_state(add_rul(df))
+    cfg = CrossValConfig(seq_len=10, n_splits=2, epochs=2, batch_size=16)
+    results = cross_validate_health_lstm(df, cfg)
+    summary = results[["accuracy", "cohen_kappa"]].mean()
+    logger.info(
+        "Synthetic CMAPSS CV — accuracy: %.3f, cohen_kappa: %.3f",
+        summary["accuracy"],
+        summary["cohen_kappa"],
+    )
+
+
+if __name__ == "__main__":
+    main()
+
+
 def load_prepared_cmapss(path: str | Path, *, sep: str = r"\s+") -> pd.DataFrame:
     """Load CMAPSS data with RUL and health-state labels (sensors not scaled)."""
     df = load_cmapss(path, sep=sep)
