@@ -8,7 +8,8 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-import signalplot
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 np.random.seed(42)
 logging.basicConfig(
@@ -18,7 +19,6 @@ logger = logging.getLogger(__name__)
 # Set random seeds
 
 # Tufte-style configuration
-signalplot.apply(font_family="serif")
 
 images_dir = Path("images")
 images_dir.mkdir(exist_ok=True)
